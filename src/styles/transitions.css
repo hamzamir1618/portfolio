@@ -1,0 +1,221 @@
+/* Dark-mode fluid transition stage & boundary styles */
+
+.fx {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fx > * {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.fx > *.is-on {
+  visibility: visible;
+}
+
+.fx canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ========== 1. SMOKED VELLUM PAGE TURN ========== */
+.vellum {
+  overflow: hidden;
+}
+
+.vellum__shade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.56) 0%,
+    rgba(0, 0, 0, 0.2) 16%,
+    transparent 38%
+  );
+  pointer-events: none;
+}
+
+.vellum__flapwrap {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(-16px -10px 32px rgba(0, 0, 0, 0.55));
+}
+
+.vellum__flap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.vellum__back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.vellum__sheen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  background: linear-gradient(
+    90deg,
+    rgba(242, 241, 236, 0.14) 0%,
+    rgba(217, 56, 72, 0.08) 10%,
+    rgba(0, 0, 0, 0.16) 24%,
+    transparent 48%
+  );
+  pointer-events: none;
+}
+
+/* Reverse face printed on the turning dark sheet */
+.vellum-back {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 30% 30%, #1c1618 0%, #121215 62%, #0e0e11 100%);
+  display: grid;
+  place-items: center;
+  padding: 3rem;
+}
+
+.vellum-back--accent {
+  background: radial-gradient(circle at 70% 35%, #241317 0%, #131215 60%, #0e0e11 100%);
+}
+
+.vellum-back__card {
+  width: min(440px, 80vw);
+  padding: 2.5rem;
+  border-radius: var(--radius-lg);
+  background: rgba(23, 23, 27, 0.78);
+  border: 1px solid rgba(242, 241, 236, 0.09);
+  text-align: center;
+}
+
+.vellum-back__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--red-soft);
+}
+
+.vellum-back__title {
+  margin-top: 0.7rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3vw, 2.3rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.vellum-back__title span {
+  color: var(--red-soft);
+}
+
+.vellum-back__sub {
+  margin-top: 0.85rem;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.vellum-back__meta {
+  margin-top: 1.6rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0.65rem;
+  text-align: left;
+}
+
+.vellum-back__meta > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.84rem;
+}
+
+.vellum-back__meta dt {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.vellum-back__meta dd {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+/* ========== 2. APERTURE DIVE LUMINOUS RINGS ========== */
+.aperture-mist {
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+
+.aperture-mist__ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 56, 72, 0.28);
+  box-shadow: 0 0 70px rgba(217, 56, 72, 0.14) inset;
+}
+
+.aperture-mist__ring--1 {
+  width: 64vmin;
+  height: 64vmin;
+}
+
+.aperture-mist__ring--2 {
+  width: 96vmin;
+  height: 96vmin;
+  border-color: rgba(242, 241, 236, 0.12);
+}
+
+/* ========== 3. LIQUID SILK FLOATING LABEL ========== */
+.silk-fx {
+  display: grid;
+  place-items: center;
+}
+
+.silk-fx__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.silk-fx__label {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.silk-fx__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--red-soft);
+}
+
+.silk-fx__word {
+  margin-top: 0.45rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}

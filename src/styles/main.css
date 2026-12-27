@@ -1,6 +1,5 @@
-@import 'lenis/dist/lenis.css';
+@import './tokens.css';
 @import './base.css';
 @import './chrome.css';
 @import './sections.css';
-@import './fx.css';
-@import './lite.css';
+@import './transitions.css';

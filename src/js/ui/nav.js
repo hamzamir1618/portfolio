@@ -1,4 +1,4 @@
-// Top bar chapter indicator, Contents overlay, and "Meanwhile…" jump transitions.
+// Top bar chapter indicator, frosted Index drawer, and silky mist jump transitions.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { docTop, isFull } from '../env.js';
@@ -8,98 +8,140 @@ export function initNav(scenes) {
   const pageNo = document.getElementById('pageNo');
   const chapterName = document.getElementById('chapterName');
   const menuBtn = document.getElementById('menuBtn');
-  const contents = document.getElementById('contents');
-  const items = [...contents.querySelectorAll('li')];
-  const names = items.map((li) => li.querySelector('.contents__name'));
+  const drawer = document.getElementById('indexDrawer');
+  const items = [...drawer.querySelectorAll('li')];
+  const names = items.map((li) => li.querySelector('.idx-name'));
 
-  // ---------- Chapter indicator ----------
+  // ---------- Subtle chapter tracker ----------
   let current = -1;
   const setChapter = (i) => {
     if (i === current) return;
     current = i;
     const label = scenes[i].dataset.chapter;
-    const pg = `PG. ${String(i + 1).padStart(2, '0')}`;
-    gsap.timeline()
-      .to(chapterName, { yPercent: -110, opacity: 0, duration: 0.18, ease: 'power2.in' })
-      .add(() => { chapterName.textContent = label; pageNo.textContent = pg; })
-      .fromTo(chapterName, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.35, ease: 'back.out(2)' });
+    const pg = String(i + 1).padStart(2, '0');
+    gsap
+      .timeline()
+      .to(chapterName, { yPercent: -100, opacity: 0, duration: 0.22, ease: 'power2.in' })
+      .add(() => {
+        chapterName.textContent = label;
+        pageNo.textContent = pg;
+      })
+      .fromTo(
+        chapterName,
+        { yPercent: 100, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.42, ease: 'power3.out' },
+      );
   };
+
   const track = () => {
-    const y = window.scrollY + innerHeight * 0.5;
+    const y = window.scrollY + innerHeight * 0.45;
     let i = 0;
-    scenes.forEach((s, k) => { if (docTop(s) <= y) i = k; });
+    scenes.forEach((s, k) => {
+      if (docTop(s) <= y) i = k;
+    });
     setChapter(i);
   };
+
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: track });
   track();
 
-  // ---------- Contents overlay ----------
+  // ---------- Frosted Index drawer ----------
   let open = false;
   const toggleMenu = (state = !open) => {
     open = state;
     menuBtn.setAttribute('aria-expanded', String(open));
+    const r = menuBtn.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+
     if (open) {
-      contents.hidden = false;
+      drawer.hidden = false;
       lockScroll(true);
-      const r = menuBtn.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      gsap.fromTo(contents, { clipPath: `circle(0px at ${cx}px ${cy}px)` }, { clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${cx}px ${cy}px)`, duration: 0.7, ease: 'power3.inOut' });
-      gsap.fromTo(names, { yPercent: 100, opacity: 0, '--wdth': 50 }, { yPercent: 0, opacity: 1, '--wdth': 90, duration: 0.6, ease: 'back.out(1.6)', stagger: 0.05, delay: 0.2 });
-      items[0].querySelector('a').focus({ preventScroll: true });
+      gsap.fromTo(
+        drawer,
+        { clipPath: `circle(0px at ${cx}px ${cy}px)`, opacity: 0.4 },
+        {
+          clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${cx}px ${cy}px)`,
+          opacity: 1,
+          duration: 0.72,
+          ease: 'power3.inOut',
+        },
+      );
+      gsap.fromTo(
+        items,
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out', stagger: 0.045, delay: 0.18 },
+      );
+      items[0]?.querySelector('a')?.focus({ preventScroll: true });
     } else {
-      gsap.to(contents, {
-        clipPath: 'circle(0px at 100% 0%)',
-        duration: 0.45,
-        ease: 'power3.in',
-        onComplete: () => { contents.hidden = true; lockScroll(false); },
+      gsap.to(drawer, {
+        clipPath: `circle(0px at ${cx}px ${cy}px)`,
+        opacity: 0,
+        duration: 0.48,
+        ease: 'power3.inOut',
+        onComplete: () => {
+          drawer.hidden = true;
+          lockScroll(false);
+        },
       });
     }
   };
+
   menuBtn.addEventListener('click', () => toggleMenu());
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) toggleMenu(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && open) toggleMenu(false);
+  });
 
   names.forEach((n) => {
     const a = n.closest('a');
-    const set = (w) => () => gsap.to(n, { '--wdth': w, duration: 0.5, ease: 'power3.out' });
-    a.addEventListener('pointerenter', set(150));
-    a.addEventListener('pointerleave', set(90));
-    a.addEventListener('focus', set(150));
-    a.addEventListener('blur', set(90));
+    const weigh = (wght) => () =>
+      gsap.to(n, { '--wght': wght, duration: 0.4, ease: 'power3.out' });
+    a.addEventListener('pointerenter', weigh(620));
+    a.addEventListener('pointerleave', weigh(450));
+    a.addEventListener('focus', weigh(620));
+    a.addEventListener('blur', weigh(450));
   });
 
-  // ---------- Jumps ----------
-  // Freeze-frame, the "To Be Continued" arrow slides in, then a black panel cuts to the target.
-  const book = document.getElementById('book');
-  const wipe = document.createElement('div');
-  wipe.className = 'jump';
-  wipe.innerHTML = '<div class="jump__wipe"><p class="caption"></p></div><div class="tbc-wrap"><div class="tbc"><span>To Be Continued</span></div></div>';
-  document.body.append(wipe);
-  const panel = wipe.querySelector('.jump__wipe');
-  const wipeCap = wipe.querySelector('.caption');
-  const arrow = wipe.querySelector('.tbc-wrap');
+  // ---------- Silky alabaster mist jump veil ----------
+  const veil = document.createElement('div');
+  veil.className = 'jump-veil';
+  veil.setAttribute('aria-hidden', 'true');
+  veil.innerHTML =
+    '<div class="jump-veil__inner">' +
+    '<p class="jump-veil__eyebrow">Moving to</p>' +
+    '<p class="jump-veil__title"></p>' +
+    '</div>';
+  document.body.append(veil);
+
+  const veilInner = veil.querySelector('.jump-veil__inner');
+  const veilTitle = veil.querySelector('.jump-veil__title');
   let jumping = false;
 
   const jumpTo = (id) => {
     const target = document.getElementById(id);
     if (!target || jumping) return;
     const y = docTop(target);
-    if (!isFull) { scrollToY(y); return; }
+    if (!isFull) {
+      scrollToY(y);
+      return;
+    }
+
     jumping = true;
-    const name = target.dataset.chapter;
-    wipeCap.textContent = id === 'hero' ? 'Back to the cover…' : `Meanwhile, in “${name}”…`;
-    gsap.timeline({ onComplete: () => { jumping = false; } })
-      .set(wipe, { visibility: 'visible' })
-      .set(panel, { clipPath: 'polygon(0% 0%, 0% 0%, -20% 100%, -20% 100%)' })
-      .add(() => book.classList.add('is-frozen'))
-      .fromTo(arrow, { xPercent: 160, x: innerWidth }, { xPercent: 0, x: 0, duration: 0.5, ease: 'power4.out' })
-      .to(panel, { clipPath: 'polygon(0% 0%, 120% 0%, 100% 100%, -20% 100%)', duration: 0.45, ease: 'power3.inOut' }, '+=0.45')
-      .to(arrow, { opacity: 0, duration: 0.2 }, '<')
-      .from(wipeCap, { scale: 0.6, rotation: -6, opacity: 0, duration: 0.35, ease: 'back.out(2.5)' }, '-=0.15')
-      .add(() => { book.classList.remove('is-frozen'); scrollToY(y, { immediate: true }); ScrollTrigger.update(); })
-      .to(panel, { clipPath: 'polygon(120% 0%, 120% 0%, 100% 100%, 100% 100%)', duration: 0.5, ease: 'power3.inOut' }, '+=0.3')
-      .set(wipe, { visibility: 'hidden' })
-      .set(arrow, { opacity: 1 });
+    veilTitle.textContent = target.dataset.chapter || 'Section';
+
+    gsap
+      .timeline({ onComplete: () => { jumping = false; } })
+      .set(veil, { visibility: 'visible', opacity: 0 })
+      .set(veilInner, { y: 14, opacity: 0 })
+      .to(veil, { opacity: 1, duration: 0.4, ease: 'power2.inOut' })
+      .to(veilInner, { y: 0, opacity: 1, duration: 0.36, ease: 'power3.out' }, '-=0.18')
+      .add(() => {
+        scrollToY(y, { immediate: true });
+        ScrollTrigger.update();
+      })
+      .to(veilInner, { y: -12, opacity: 0, duration: 0.3, ease: 'power2.in' }, '+=0.18')
+      .to(veil, { opacity: 0, duration: 0.46, ease: 'power2.inOut' }, '-=0.14')
+      .set(veil, { visibility: 'hidden' });
   };
 
   document.addEventListener('click', (e) => {
@@ -109,8 +151,10 @@ export function initNav(scenes) {
     const id = link.dataset.jump;
     if (open) {
       toggleMenu(false);
-      gsap.delayedCall(0.3, () => jumpTo(id));
-    } else jumpTo(id);
+      gsap.delayedCall(0.28, () => jumpTo(id));
+    } else {
+      jumpTo(id);
+    }
   });
 
   return { jumpTo };

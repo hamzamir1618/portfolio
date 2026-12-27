@@ -4,15 +4,15 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { Flip } from 'gsap/Flip';
 
-import { mode, isFull, applyArt, url, art } from './js/env.js';
+import { mode, isFull } from './js/env.js';
 import { initSmooth, getLenis } from './js/smooth.js';
 import { boundary, getBoundaries } from './js/scenes.js';
-import { chapterIntro, menace } from './js/kinetic.js';
-import { peel } from './js/fx/peel.js';
-import { dive } from './js/fx/dive.js';
-import { sfx } from './js/fx/sfx.js';
-import { halftone } from './js/fx/halftone.js';
-import { ink } from './js/fx/ink.js';
+import { chapterReveal } from './js/motion.js';
+import { vellumPeel } from './js/transitions/vellumPeel.js';
+import { apertureDive } from './js/transitions/apertureDive.js';
+import { liquidSilk } from './js/transitions/liquidSilk.js';
+import { rippleBloom } from './js/transitions/rippleBloom.js';
+import { watercolorWash } from './js/transitions/watercolorWash.js';
 import { initNav } from './js/ui/nav.js';
 import { initLightbox } from './js/ui/lightbox.js';
 import { initModal } from './js/ui/modal.js';
@@ -30,47 +30,58 @@ gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
 const root = document.documentElement;
 root.classList.add(`mode-${mode}`);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-applyArt();
-root.style.setProperty('--photo', `url("${url('img/portrait.webp')}")`);
 
 const $ = (id) => document.getElementById(id);
 const scenes = [...document.querySelectorAll('[data-scene]')];
-// Earlier pages sit on top of later ones so each transition can uncover the next page.
-scenes.forEach((s, i) => { s.style.zIndex = String(50 - i); });
+// Earlier scenes layer above later ones so each fluid transition unveils the next chapter smoothly.
+scenes.forEach((s, i) => {
+  s.style.zIndex = String(50 - i);
+});
 
 const full = isFull;
 const still = mode === 'still';
 
-/** Wait for fonts + cover imagery (with a ceiling) while the loader bar fills. */
 async function preload() {
   const bar = $('loaderBar');
+  const portrait = $('hero')?.querySelector('.hero__photo');
   const jobs = [
     document.fonts.ready,
-    $('hero').querySelector('.hero__photo').decode().catch(() => {}),
-    ...['cover-islamabad', 'paper-grain'].map((n) => art(n)).filter(Boolean).map((src) => {
-      const img = new Image();
-      img.src = src;
-      return img.decode().catch(() => {});
-    }),
+    portrait ? portrait.decode().catch(() => {}) : Promise.resolve(),
   ];
   let done = 0;
-  jobs.forEach((j) => j.then(() => { bar.style.width = `${(++done / jobs.length) * 100}%`; }));
-  await Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, 4000))]);
+  jobs.forEach((j) =>
+    j.then(() => {
+      if (bar) bar.style.width = `${(++done / jobs.length) * 100}%`;
+    }),
+  );
+  await Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, 3200))]);
+  if (bar) bar.style.width = '100%';
 }
 
-function liteChapters() {
-  const captions = ['And so it began…', 'Some time later…', 'Meanwhile, in the armoury…', 'Elsewhere, the ink was still wet…', 'That same night…', 'And finally…'];
+function initLiteDividers() {
   scenes.slice(1).forEach((scene, i) => {
-    const g = document.createElement('div');
-    g.className = 'lite-gutter';
-    g.setAttribute('aria-hidden', 'true');
-    g.innerHTML = `<p class="caption caption--small">${captions[i]}</p>`;
-    scene.before(g);
-    gsap.from(g.firstElementChild, { scale: 0.4, rotation: -10, opacity: 0, duration: 0.5, ease: 'back.out(2.4)', scrollTrigger: { trigger: g, start: 'top 85%', once: true } });
+    const div = document.createElement('div');
+    div.className = 'lite-divider';
+    div.setAttribute('aria-hidden', 'true');
+    div.innerHTML = `<span>0${i + 2} · ${scene.dataset.chapter}</span>`;
+    scene.before(div);
+    gsap.from(div, {
+      opacity: 0,
+      y: 12,
+      duration: 0.65,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: div, start: 'top 90%', once: true },
+    });
   });
+
   document.querySelectorAll('[data-intro]').forEach((head) => {
-    const tl = chapterIntro(head);
-    ScrollTrigger.create({ trigger: head, start: 'top 80%', once: true, onEnter: () => tl.play() });
+    const tl = chapterReveal(head);
+    ScrollTrigger.create({
+      trigger: head,
+      start: 'top 84%',
+      once: true,
+      onEnter: () => tl.play(),
+    });
   });
 }
 
@@ -80,9 +91,9 @@ async function boot() {
 
   const lightbox = initLightbox();
   initModal();
+
   const opts = { full, still };
   const hero = initHero(opts);
-  if (!still) document.querySelectorAll('[data-menace]').forEach(menace);
   initAbout(opts);
   initExperience(opts);
   initProjects(opts);
@@ -93,14 +104,19 @@ async function boot() {
   if (full) {
     initCursor();
     const [cover, about, experience, projects, design, skills, contact] = scenes;
-    boundary(cover, about, peel({ template: 'tpl-inside-cover' }), { length: 1.9 });
-    boundary(about, experience, dive({ panel: $('divePanel'), window: $('diveWindow'), source: $('expTitleCard') }), { length: 1.7 });
-    boundary(experience, projects, sfx({ word: 'ドドドド!' }), { length: 1.8 });
-    boundary(projects, design, halftone(), { length: 1.8 });
-    boundary(design, skills, ink(), { length: 1.9 });
-    boundary(skills, contact, peel({ template: 'tpl-back-cover' }), { length: 1.9 });
+    boundary(cover, about, vellumPeel({ template: 'tpl-vellum-open' }), { length: 1.9 });
+    boundary(
+      about,
+      experience,
+      apertureDive({ panel: $('divePanel'), window: $('diveWindow'), source: $('expTitleCard') }),
+      { length: 1.75 },
+    );
+    boundary(experience, projects, liquidSilk({ kicker: 'Section 04', word: 'Projects' }), { length: 1.85 });
+    boundary(projects, design, rippleBloom(), { length: 1.85 });
+    boundary(design, skills, watercolorWash(), { length: 1.9 });
+    boundary(skills, contact, vellumPeel({ template: 'tpl-vellum-close' }), { length: 1.9 });
   } else if (!still) {
-    liteChapters();
+    initLiteDividers();
   }
 
   initNav(scenes);
@@ -113,10 +129,12 @@ async function boot() {
     loader.remove();
     return;
   }
-  gsap.timeline()
-    .to(loader.firstElementChild, { scale: 0.9, opacity: 0, duration: 0.35, ease: 'power2.in' })
-    .to(loader, { clipPath: 'polygon(0 0, 100% 0, 100% 0, 0 0)', duration: 0.7, ease: 'power4.inOut' })
-    .add(() => hero.intro.play(), '-=0.35')
+
+  gsap
+    .timeline()
+    .to(loader.firstElementChild, { y: -12, opacity: 0, duration: 0.42, ease: 'power2.inOut' })
+    .to(loader, { opacity: 0, duration: 0.65, ease: 'power2.inOut' }, '-=0.18')
+    .add(() => hero.intro.play(), '-=0.45')
     .add(() => loader.remove());
 }
 

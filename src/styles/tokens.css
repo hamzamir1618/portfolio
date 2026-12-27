@@ -1,0 +1,49 @@
+/* Design tokens — Calm, fluid Dark Mode rooted in the original Obsidian, Off-White & Crimson palette */
+:root {
+  /* Opaque dark canvases with subtle tonal depth between sections */
+  --bg-obsidian: #0d0d0f;
+  --bg-charcoal: #121215;
+  --bg-onyx: #151417;
+  --bg-slate: #101013;
+
+  /* Translucent & solid dark surfaces */
+  --surface: rgba(24, 24, 29, 0.78);
+  --surface-solid: #17171b;
+  --surface-elevated: #1e1e24;
+  --surface-subtle: rgba(255, 255, 255, 0.035);
+
+  /* Softened off-white inks (derived from original #f5f5f0) */
+  --ink: #f2f1ec;
+  --ink-soft: #b2b0aa;
+  --ink-muted: #7a7873;
+
+  /* Calmer, refined original crimson accent (softened from #e00b25) */
+  --red: #d93848;
+  --red-soft: #e85d6b;
+  --red-deep: #9b2230;
+  --red-tint: rgba(217, 56, 72, 0.14);
+  --red-wash: rgba(217, 56, 72, 0.09);
+  --red-border: rgba(217, 56, 72, 0.34);
+
+  /* Hairlines & soft ambient shadows */
+  --line: rgba(242, 241, 236, 0.08);
+  --line-strong: rgba(242, 241, 236, 0.16);
+  --shadow-sm: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 22px 54px -20px rgba(0, 0, 0, 0.62);
+  --shadow-lg: 0 36px 84px -24px rgba(0, 0, 0, 0.78);
+
+  /* Clean geometric sans-serif & mono typography — zero editorial/serif fonts */
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii & fluid easing */
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  --wrap: min(1180px, calc(100vw - clamp(2rem, 6vw, 5.5rem)));
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-silk: cubic-bezier(0.45, 0, 0.15, 1);
+}

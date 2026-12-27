@@ -1,8 +1,7 @@
-// The Arsenal: trading cards that tilt toward the cursor and reshuffle when filtered.
+// Selected Work: fluid FLIP filtering, whisper-soft 3D light sheen, and live iframe preview modal.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Flip } from 'gsap/Flip';
-import { art } from '../env.js';
 import { lockScroll } from '../smooth.js';
 
 function initPreviewModal(frontendCards) {
@@ -31,9 +30,9 @@ function initPreviewModal(frontendCards) {
     currentIndex = (idx + frontendCards.length) % frontendCards.length;
     const card = frontendCards[currentIndex];
     const liveUrl = card.dataset.previewUrl;
-    const name = card.dataset.previewTitle || card.querySelector('.card__title')?.textContent || 'Live Preview';
+    const name = card.dataset.previewTitle || card.querySelector('.p-card__title')?.textContent || 'Live Preview';
     const repoUrl = card.dataset.previewRepo;
-    const no = card.querySelector('.card__no')?.textContent || `#0${currentIndex + 1}`;
+    const no = card.querySelector('.p-card__index')?.textContent || `0${currentIndex + 1}`;
 
     badge.textContent = no;
     title.textContent = name;
@@ -67,21 +66,21 @@ function initPreviewModal(frontendCards) {
     modal.hidden = false;
     lockScroll(true);
     loadProject(idx);
-    gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' });
     gsap.fromTo(
       shell,
-      { scale: 0.88, y: 36, opacity: 0, rotation: -1.5 },
-      { scale: 1, y: 0, opacity: 1, rotation: 0, duration: 0.5, ease: 'back.out(1.6)' },
+      { scale: 0.94, y: 24, opacity: 0 },
+      { scale: 1, y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' },
     );
     closeBtn.focus({ preventScroll: true });
   };
 
   const close = () => {
     if (modal.hidden) return;
-    gsap.to(shell, { scale: 0.92, y: 24, opacity: 0, duration: 0.25, ease: 'power2.in' });
+    gsap.to(shell, { scale: 0.96, y: 16, opacity: 0, duration: 0.26, ease: 'power2.in' });
     gsap.to(backdrop, {
       opacity: 0,
-      duration: 0.28,
+      duration: 0.3,
       onComplete: () => {
         modal.hidden = true;
         frame.src = 'about:blank';
@@ -112,10 +111,10 @@ function initPreviewModal(frontendCards) {
 
   frontendCards.forEach((card, i) => {
     const liveBtn = card.querySelector('[data-preview-trigger]');
-    const artBox = card.querySelector('.card__art--interactive');
+    const visual = card.querySelector('.p-card__visual--interactive');
     liveBtn?.addEventListener('click', (e) => open(i, e.currentTarget));
-    artBox?.addEventListener('click', (e) => open(i, e.currentTarget));
-    artBox?.addEventListener('keydown', (e) => {
+    visual?.addEventListener('click', (e) => open(i, e.currentTarget));
+    visual?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         open(i, e.currentTarget);
@@ -126,70 +125,72 @@ function initPreviewModal(frontendCards) {
 
 export function initProjects({ full, still }) {
   const grid = document.getElementById('projectGrid');
-  const cards = [...grid.querySelectorAll('.card')];
+  const cards = [...grid.querySelectorAll('.p-card')];
   const buttons = [...document.querySelectorAll('#projectFilters .filter')];
   const frontendCards = cards.filter((c) => c.dataset.category === 'frontends');
 
-  // Swap the icon placeholder for card art once it's been supplied.
-  cards.forEach((card) => {
-    const src = art(card.dataset.art);
-    if (!src) return;
-    const img = new Image();
-    img.src = src;
-    img.alt = '';
-    img.loading = 'lazy';
-    const stamp = card.querySelector('.card__stamp');
-    card.querySelector('.card__art').replaceChildren(img, ...(stamp ? [stamp] : []));
-  });
-
   initPreviewModal(frontendCards);
 
-  const shouldShow = (card, filter) => (
-    filter === 'all'
-      ? card.dataset.category !== 'frontends'
-      : card.dataset.category === filter
-  );
+  const shouldShow = (card, filter) =>
+    filter === 'programming' ? card.dataset.category !== 'frontends' : card.dataset.category === filter;
 
-  buttons.forEach((btn) => btn.addEventListener('click', () => {
-    const f = btn.dataset.filter;
-    buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
-    const state = Flip.getState(cards);
-    cards.forEach((c) => c.classList.toggle('is-hidden', !shouldShow(c, f)));
-    if (still) { ScrollTrigger.refresh(); return; }
-    Flip.from(state, {
-      duration: 0.6,
-      ease: 'power3.inOut',
-      absolute: true,
-      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.5, rotation: -10, y: 0 }, { opacity: 1, scale: 1, rotation: 0, y: 0, duration: 0.55, ease: 'back.out(2)' }),
-      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.5, rotation: 10, duration: 0.35 }),
-      onComplete: () => ScrollTrigger.refresh(),
-    });
-  }));
+  buttons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      const state = Flip.getState(cards);
+      cards.forEach((c) => c.classList.toggle('is-hidden', !shouldShow(c, f)));
+      if (still) {
+        ScrollTrigger.refresh();
+        return;
+      }
+      gsap.set(cards, { opacity: 1, y: 0, scale: 1 });
+      Flip.from(state, {
+        duration: 0.62,
+        ease: 'power3.inOut',
+        absolute: true,
+        onEnter: (els) =>
+          gsap.fromTo(
+            els,
+            { opacity: 0, scale: 0.92, y: 18 },
+            { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.04 },
+          ),
+        onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.94, duration: 0.3, ease: 'power2.in' }),
+        onComplete: () => ScrollTrigger.refresh(),
+      });
+    }),
+  );
 
   if (still) return;
 
   const initialCards = cards.filter((c) => !c.classList.contains('is-hidden'));
-  gsap.set(initialCards, { opacity: 0, y: 90, rotation: () => gsap.utils.random(-6, 6) });
+  gsap.set(initialCards, { opacity: 0, y: 34 });
   ScrollTrigger.batch(initialCards, {
-    start: 'top 92%',
+    start: 'top 90%',
     once: true,
-    onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, rotation: 0, duration: 0.8, ease: 'back.out(1.4)', stagger: 0.09 }),
+    onEnter: (batch) =>
+      gsap.to(batch, { opacity: 1, y: 0, duration: 0.78, ease: 'power3.out', stagger: 0.07 }),
   });
 
   if (!full) return;
+
+  // Delicate, calm light sheen and gentle micro-tilt on hover
   cards.forEach((card) => {
-    const inner = card.querySelector('.card__inner');
-    const rx = gsap.quickTo(inner, 'rotationX', { duration: 0.5, ease: 'power3' });
-    const ry = gsap.quickTo(inner, 'rotationY', { duration: 0.5, ease: 'power3' });
+    const inner = card.querySelector('.p-card__inner');
+    const rx = gsap.quickTo(inner, 'rotationX', { duration: 0.6, ease: 'power3.out' });
+    const ry = gsap.quickTo(inner, 'rotationY', { duration: 0.6, ease: 'power3.out' });
     card.addEventListener('pointermove', (e) => {
       const r = card.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width;
       const py = (e.clientY - r.top) / r.height;
-      rx((0.5 - py) * 14);
-      ry((px - 0.5) * 16);
+      rx((0.5 - py) * 5.5);
+      ry((px - 0.5) * 6.5);
       inner.style.setProperty('--gx', `${px * 100}%`);
       inner.style.setProperty('--gy', `${py * 100}%`);
     });
-    card.addEventListener('pointerleave', () => { rx(0); ry(0); });
+    card.addEventListener('pointerleave', () => {
+      rx(0);
+      ry(0);
+    });
   });
 }
