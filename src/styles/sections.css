@@ -703,6 +703,67 @@ html:not(.mode-full) .about__portal-wrap {
   cursor: pointer;
 }
 
+.p-card__visual--thumb {
+  height: auto;
+  aspect-ratio: 16 / 10;
+  padding: 0.9rem 1.05rem;
+  background: var(--bg-obsidian);
+}
+
+.p-card__visual--thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(13, 13, 15, 0.56) 0%,
+    rgba(13, 13, 15, 0.04) 40%,
+    rgba(13, 13, 15, 0.34) 100%
+  );
+  transition: opacity 0.45s var(--ease-fluid);
+}
+
+.p-card:hover .p-card__visual--thumb::before {
+  opacity: 0.72;
+}
+
+.p-card__thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  z-index: 0;
+  transition: transform 0.75s var(--ease-fluid);
+}
+
+.p-card:hover .p-card__thumb {
+  transform: scale(1.045);
+}
+
+.p-card__visual--thumb .p-card__index {
+  position: relative;
+  z-index: 2;
+  align-self: flex-start;
+  padding: 0.2rem 0.52rem;
+  border-radius: var(--radius-pill);
+  background: rgba(13, 13, 15, 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  border: 1px solid rgba(242, 241, 236, 0.14);
+}
+
+.p-card__visual--thumb .p-card__badge {
+  z-index: 2;
+  background: rgba(13, 13, 15, 0.76);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  border-color: var(--red-border);
+}
+
 .p-card__index {
   font-family: var(--font-mono);
   font-size: 0.72rem;
