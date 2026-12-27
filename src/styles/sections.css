@@ -613,13 +613,18 @@ html:not(.mode-full) .about__portal-wrap {
 }
 
 .project-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.1rem, 2.2vw, 1.65rem);
+  --grid-gap: clamp(1.1rem, 2.2vw, 1.65rem);
+  --grid-cols: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--grid-gap);
 }
 
 .p-card {
   perspective: 900px;
+  flex: 0 0 calc((100% - (var(--grid-cols) - 1) * var(--grid-gap)) / var(--grid-cols));
+  max-width: calc((100% - (var(--grid-cols) - 1) * var(--grid-gap)) / var(--grid-cols));
 }
 
 .p-card.is-hidden {
@@ -1354,7 +1359,7 @@ html:not(.mode-full) .about__portal-wrap {
 /* ===================== RESPONSIVE & LITE MODE ===================== */
 @media (max-width: 1024px) {
   .project-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --grid-cols: 2;
   }
   .skills__layout {
     grid-template-columns: 1fr;
@@ -1430,7 +1435,9 @@ html:not(.mode-full) .exp-role__year {
 }
 
 @media (max-width: 640px) {
-  .project-grid,
+  .project-grid {
+    --grid-cols: 1;
+  }
   .cap-grid {
     grid-template-columns: 1fr;
   }
