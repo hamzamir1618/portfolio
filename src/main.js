@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { Flip } from 'gsap/Flip';
 
-import { mode, isFull } from './js/env.js';
+import { mode, isFull, url } from './js/env.js';
 import { initSmooth, getLenis } from './js/smooth.js';
 import { boundary, getBoundaries } from './js/scenes.js';
 import { chapterReveal } from './js/motion.js';
@@ -32,6 +32,18 @@ root.classList.add(`mode-${mode}`);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 const $ = (id) => document.getElementById(id);
+
+// Graceful local fallback if an external Cloudinary image fails or user is offline.
+document.querySelectorAll('img[data-fallback-src]').forEach((img) => {
+  img.addEventListener(
+    'error',
+    () => {
+      const fb = url(img.dataset.fallbackSrc);
+      if (img.src !== fb) img.src = fb;
+    },
+    { once: true },
+  );
+});
 const scenes = [...document.querySelectorAll('[data-scene]')];
 // Earlier scenes layer above later ones so each fluid transition unveils the next chapter smoothly.
 scenes.forEach((s, i) => {
